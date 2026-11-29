@@ -34,6 +34,16 @@ CREATE OR REPLACE PACKAGE PKG_APPOINTMENTS AS
     -- Las citas de un cliente, de la más próxima a la más antigua.
     FUNCTION LIST_BY_USER (p_user_id IN NUMBER) RETURN SYS_REFCURSOR;
 
+    -- Todas las citas de todos los clientes, de la más próxima a la más antigua.
+    FUNCTION LIST_ALL RETURN SYS_REFCURSOR;
+
+    -- Cuántas citas NO canceladas tiene un taller a esa fecha y hora,
+    -- sumando todos sus servicios (0 = el taller está libre).
+    FUNCTION COUNT_AT_WORKSHOP (
+        p_workshop_id      IN NUMBER,
+        p_appointment_date IN DATE
+    ) RETURN NUMBER;
+
     -- Guarda una cita nueva y devuelve el ID que le dio Oracle.
     FUNCTION INSERT_APPOINTMENT (
         p_user_id          IN NUMBER,
@@ -74,6 +84,32 @@ CREATE OR REPLACE PACKAGE BODY PKG_APPOINTMENTS AS
             ORDER BY APPOINTMENT_DATE DESC, ID DESC;
         RETURN c_appointments;
     END LIST_BY_USER;
+
+    FUNCTION LIST_ALL RETURN SYS_REFCURSOR IS
+        c_appointments SYS_REFCURSOR;
+    BEGIN
+        OPEN c_appointments FOR
+            SELECT ID, USER_ID, SERVICE_ID, APPOINTMENT_DATE, STATUS
+            FROM APPOINTMENTS
+            ORDER BY APPOINTMENT_DATE DESC, ID DESC;
+        RETURN c_appointments;
+    END LIST_ALL;
+
+    FUNCTION COUNT_AT_WORKSHOP (
+        p_workshop_id      IN NUMBER,
+        p_appointment_date IN DATE
+    ) RETURN NUMBER IS
+        v_count NUMBER;
+    BEGIN
+        SELECT COUNT(*)
+        INTO v_count
+        FROM APPOINTMENTS a
+        JOIN SERVICES s ON s.ID = a.SERVICE_ID
+        WHERE s.WORKSHOP_ID = p_workshop_id
+          AND a.APPOINTMENT_DATE = p_appointment_date
+          AND a.STATUS <> 'CANCELADA';
+        RETURN v_count;
+    END COUNT_AT_WORKSHOP;
 
     FUNCTION INSERT_APPOINTMENT (
         p_user_id          IN NUMBER,

@@ -21,8 +21,10 @@ import java.util.List;
  *
  * Una cita se agenda en horas en punto, de 8:00 a 17:00, de lunes a sábado,
  * con al menos una hora de anticipación, para un servicio activo. Un cliente
- * no puede tener dos citas vigentes para el mismo servicio a la misma hora.
- * Las validaciones lanzan {@link InvalidDataException}.
+ * no puede tener dos citas vigentes para el mismo servicio a la misma hora, y
+ * un taller no puede tener dos citas vigentes a la misma hora (aunque sean de
+ * servicios o clientes distintos). El administrador confirma o cancela
+ * cualquier cita. Las validaciones lanzan {@link InvalidDataException}.
  *
  * @author Héctor Guevara
  */
@@ -103,6 +105,9 @@ public class AppointmentService {
                 throw new InvalidDataException("Ya tienes una cita para ese servicio a esa hora.");
             }
         }
+        if (appointmentDAO.countActiveAtWorkshop(service.getWorkshopId(), when) > 0) {
+            throw new InvalidDataException("Ese taller ya tiene una cita a esa hora. Elige otra hora.");
+        }
         Appointment appointment = new Appointment(0, user.getId(), serviceId, when, AppointmentStatus.PENDIENTE);
         appointmentDAO.save(appointment);
         return appointment;
@@ -145,5 +150,66 @@ public class AppointmentService {
             throw new InvalidDataException("La cita ya pasó y no se puede cancelar.");
         }
         appointmentDAO.updateStatus(appointmentId, AppointmentStatus.CANCELADA);
+    }
+
+    /**
+     * Devuelve las citas de todos los clientes, de la más próxima a la más
+     * antigua. Solo para el administrador.
+     *
+     * @param admin usuario de la sesión
+     * @return lista de todas las citas
+     * @throws InvalidDataException si el usuario no es administrador
+     */
+    public List<Appointment> findAll(User admin) {
+        requireAdmin(admin);
+        return appointmentDAO.findAll();
+    }
+
+    /**
+     * Confirma una cita pendiente. Solo la confirma el administrador, y solo
+     * si está {@code PENDIENTE} y todavía no ha pasado.
+     *
+     * @param admin         usuario de la sesión
+     * @param appointmentId cita que se confirma
+     * @throws InvalidDataException si no es administrador o la cita no se puede confirmar
+     */
+    public void confirm(User admin, int appointmentId) {
+        requireAdmin(admin);
+        Appointment appointment = appointmentDAO.findById(appointmentId)
+                .orElseThrow(() -> new InvalidDataException("La cita no existe."));
+        if (appointment.getStatus() != AppointmentStatus.PENDIENTE) {
+            throw new InvalidDataException("Solo se pueden confirmar las citas pendientes.");
+        }
+        if (appointment.getDateTime().isBefore(LocalDateTime.now())) {
+            throw new InvalidDataException("La cita ya pasó y no se puede confirmar.");
+        }
+        appointmentDAO.updateStatus(appointmentId, AppointmentStatus.CONFIRMADA);
+    }
+
+    /**
+     * Cancela cualquier cita (pendiente o confirmada) que todavía no haya
+     * pasado. Solo para el administrador; al cancelar, la hora queda libre.
+     *
+     * @param admin         usuario de la sesión
+     * @param appointmentId cita que se cancela
+     * @throws InvalidDataException si no es administrador o la cita no se puede cancelar
+     */
+    public void cancelAsAdmin(User admin, int appointmentId) {
+        requireAdmin(admin);
+        Appointment appointment = appointmentDAO.findById(appointmentId)
+                .orElseThrow(() -> new InvalidDataException("La cita no existe."));
+        if (appointment.getStatus() == AppointmentStatus.CANCELADA) {
+            throw new InvalidDataException("La cita ya está cancelada.");
+        }
+        if (appointment.getDateTime().isBefore(LocalDateTime.now())) {
+            throw new InvalidDataException("La cita ya pasó y no se puede cancelar.");
+        }
+        appointmentDAO.updateStatus(appointmentId, AppointmentStatus.CANCELADA);
+    }
+
+    private void requireAdmin(User user) {
+        if (user == null || !user.isAdmin()) {
+            throw new InvalidDataException("Solo el administrador puede gestionar todas las citas.");
+        }
     }
 }

@@ -3,6 +3,7 @@ package autoparts.dao;
 import autoparts.model.Appointment;
 import autoparts.model.AppointmentStatus;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -48,4 +49,22 @@ public interface AppointmentDAO {
      * @return true si la cita existía y se actualizó
      */
     boolean updateStatus(int id, AppointmentStatus status);
+
+    /**
+     * Devuelve todas las citas de todos los clientes, de la más próxima a la
+     * más antigua. Lo usa el administrador.
+     *
+     * @return lista de todas las citas
+     */
+    List<Appointment> findAll();
+
+    /**
+     * Cuenta las citas no canceladas que un taller tiene a una fecha y hora
+     * (de cualquiera de sus servicios y de cualquier cliente).
+     *
+     * @param workshopId identificador del taller
+     * @param dateTime   fecha y hora de la cita
+     * @return número de citas vigentes a esa hora (0 si el taller está libre)
+     */
+    int countActiveAtWorkshop(int workshopId, LocalDateTime dateTime);
 }

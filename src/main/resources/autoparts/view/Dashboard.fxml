@@ -46,6 +46,7 @@
                         <MenuItem text="Inventario" onAction="#goToInventory"/>
                         <MenuItem text="Tarifas" onAction="#goToFees"/>
                         <MenuItem text="Afiliaciones" onAction="#goToAffiliations"/>
+                        <MenuItem text="Citas" onAction="#goToAdminAppointments"/>
                         <MenuItem text="Usuarios" onAction="#goToUsers"/>
                     </items>
                 </MenuButton>

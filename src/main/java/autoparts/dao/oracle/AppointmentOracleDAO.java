@@ -11,6 +11,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.sql.Types;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -31,6 +32,8 @@ public class AppointmentOracleDAO implements AppointmentDAO {
     private static final String CALL_FIND_BY_ID = "{ ? = call PKG_APPOINTMENTS.FIND_BY_ID(?) }";
     private static final String CALL_LIST_BY_USER = "{ ? = call PKG_APPOINTMENTS.LIST_BY_USER(?) }";
     private static final String CALL_INSERT = "{ ? = call PKG_APPOINTMENTS.INSERT_APPOINTMENT(?, ?, ?, ?) }";
+    private static final String CALL_LIST_ALL = "{ ? = call PKG_APPOINTMENTS.LIST_ALL() }";
+    private static final String CALL_COUNT_AT_WORKSHOP = "{ ? = call PKG_APPOINTMENTS.COUNT_AT_WORKSHOP(?, ?) }";
     private static final String CALL_UPDATE_STATUS = "{ ? = call PKG_APPOINTMENTS.UPDATE_STATUS(?, ?) }";
 
     /**
@@ -86,6 +89,42 @@ public class AppointmentOracleDAO implements AppointmentDAO {
             throw new PersistenceException("No se pudieron leer las citas.", e);
         }
         return appointments;
+    }
+
+    @Override
+    public List<Appointment> findAll() {
+        List<Appointment> appointments = new ArrayList<>();
+        try (Connection connection = DatabaseConnection.getConnection();
+                CallableStatement call = connection.prepareCall(CALL_LIST_ALL)) {
+            call.registerOutParameter(1, Types.REF_CURSOR);
+            call.execute();
+            try (ResultSet result = (ResultSet) call.getObject(1)) {
+                while (result.next()) {
+                    appointments.add(mapRow(result));
+                }
+            }
+        } catch (SQLException e) {
+            throw new PersistenceException("No se pudieron leer las citas.", e);
+        }
+        return appointments;
+    }
+
+    /**
+     * Cuenta las citas vigentes de un taller a una hora con
+     * PKG_APPOINTMENTS.COUNT_AT_WORKSHOP (no cuenta las canceladas).
+     */
+    @Override
+    public int countActiveAtWorkshop(int workshopId, LocalDateTime dateTime) {
+        try (Connection connection = DatabaseConnection.getConnection();
+                CallableStatement call = connection.prepareCall(CALL_COUNT_AT_WORKSHOP)) {
+            call.registerOutParameter(1, Types.NUMERIC); // citas encontradas
+            call.setInt(2, workshopId);
+            call.setTimestamp(3, Timestamp.valueOf(dateTime));
+            call.execute();
+            return call.getInt(1);
+        } catch (SQLException e) {
+            throw new PersistenceException("No se pudo revisar la agenda del taller.", e);
+        }
     }
 
     /**
