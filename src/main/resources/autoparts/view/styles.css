@@ -984,3 +984,20 @@
  * Si su pantalla necesita un estilo que no está arriba, agréguenlo
  * debajo, en una sección con el nombre de su módulo.
  */
+
+/* ---------- Pedidos: barra de seguimiento ---------- */
+.step-dot {
+    -fx-min-width: 16; -fx-min-height: 16;
+    -fx-max-width: 16; -fx-max-height: 16;
+    -fx-background-radius: 8;
+    -fx-background-color: -color-border;
+}
+.step-dot-done { -fx-background-color: -color-action; }
+.step-line {
+    -fx-min-height: 3; -fx-max-height: 3;
+    -fx-background-color: -color-border;
+}
+.step-line-done { -fx-background-color: -color-action; }
+.step-label { -fx-text-fill: -color-muted-text; -fx-font-size: 12px; }
+.step-label-current { -fx-text-fill: -color-primary; -fx-font-weight: bold; }
+.step-cancelled .step-dot-done, .step-cancelled .step-line-done { -fx-background-color: #94A3B8; }
