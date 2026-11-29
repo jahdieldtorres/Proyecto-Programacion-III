@@ -1,24 +1,3 @@
--- =====================================================================
--- ORIGEN · Script 06d · Paquete PL/SQL de la agenda de citas
--- Programación de Computadores III · Universidad Popular del Cesar
--- Motor: Oracle Autonomous Database (Always Free)
--- @author Héctor Guevara
---
--- Cómo correrlo: Database Actions → SQL → pegar todo → "Ejecutar script" (F5).
--- Se corre DESPUÉS de crear la tabla APPOINTMENTS (07_mejoras.sql o
--- 01_tablas.sql) y de 06c. Se puede repetir las veces que haga falta
--- (CREATE OR REPLACE).
---
--- Sigue las mismas reglas de 05a y 06b: todo es una FUNCIÓN, las consultas
--- devuelven SYS_REFCURSOR, INSERT devuelve el ID nuevo, UPDATE devuelve las
--- filas cambiadas, sin COMMIT y sin WHEN OTHERS.
---
--- Las citas no se borran: se pasan a CANCELADA con UPDATE_STATUS.
---
--- Para comprobar que quedó bien:
---   SELECT OBJECT_NAME, OBJECT_TYPE, STATUS FROM USER_OBJECTS
---   WHERE OBJECT_NAME = 'PKG_APPOINTMENTS';  -- los dos deben decir VALID
--- =====================================================================
 
 
 -- =====================================================================
