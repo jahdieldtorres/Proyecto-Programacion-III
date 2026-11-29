@@ -2,6 +2,7 @@ package autoparts.model;
 
 import autoparts.util.FileUtil;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 /**
  * Usuario del sistema: administrador o cliente.
@@ -20,6 +21,8 @@ public class User {
     private Role role;
     private Status status;
     private LocalDate registrationDate;
+    /** Cuándo aceptó los términos y el tratamiento de datos (null si no los aceptó). */
+    private LocalDateTime termsAcceptedAt;
 
     public User(int id, String name, String email, String passwordHash, Role role,
             Status status, LocalDate registrationDate) {
@@ -104,5 +107,13 @@ public class User {
 
     public LocalDate getRegistrationDate() {
         return registrationDate;
+    }
+
+    public LocalDateTime getTermsAcceptedAt() {
+        return termsAcceptedAt;
+    }
+
+    public void setTermsAcceptedAt(LocalDateTime termsAcceptedAt) {
+        this.termsAcceptedAt = termsAcceptedAt;
     }
 }
