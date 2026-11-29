@@ -67,4 +67,13 @@ public interface AppointmentDAO {
      * @return número de citas vigentes a esa hora (0 si el taller está libre)
      */
     int countActiveAtWorkshop(int workshopId, LocalDateTime dateTime);
+
+    /**
+     * Devuelve cuántas bahías tiene un taller, es decir, cuántos carros puede
+     * atender a la vez.
+     *
+     * @param workshopId identificador del taller
+     * @return número de bahías del taller
+     */
+    int bayCount(int workshopId);
 }

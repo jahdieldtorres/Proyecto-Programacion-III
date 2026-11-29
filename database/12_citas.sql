@@ -1,8 +1,12 @@
 -- =====================================================================
--- COPIAR ESTO AL FINAL DE database/07_mejoras.sql (el que viene de develop).
--- Es la tabla de citas y sus índices, tal como están en 01_tablas.sql.
--- Después de correr 07_mejoras.sql, correr 06d_paquetes_citas.sql
--- (ahora trae LIST_ALL y COUNT_AT_WORKSHOP; se puede repetir sin problema).
+-- ORIGEN · Script 12 · Tabla de citas con los talleres
+-- Programación de Computadores III · Universidad Popular del Cesar
+-- Motor: Oracle Autonomous Database (Always Free)
+-- @author Héctor Guevara
+--
+-- Cómo correrlo: Database Actions → SQL → pegar todo → "Ejecutar script" (F5).
+-- Va de último en el orden de los scripts. Después de correrlo, volver a
+-- correr 06d_paquetes_citas.sql (el paquete PKG_APPOINTMENTS usa esta tabla).
 -- =====================================================================
 
 CREATE TABLE APPOINTMENTS (

@@ -34,6 +34,7 @@ public class AppointmentOracleDAO implements AppointmentDAO {
     private static final String CALL_INSERT = "{ ? = call PKG_APPOINTMENTS.INSERT_APPOINTMENT(?, ?, ?, ?) }";
     private static final String CALL_LIST_ALL = "{ ? = call PKG_APPOINTMENTS.LIST_ALL() }";
     private static final String CALL_COUNT_AT_WORKSHOP = "{ ? = call PKG_APPOINTMENTS.COUNT_AT_WORKSHOP(?, ?) }";
+    private static final String CALL_BAY_COUNT = "{ ? = call PKG_APPOINTMENTS.GET_BAY_COUNT(?) }";
     private static final String CALL_UPDATE_STATUS = "{ ? = call PKG_APPOINTMENTS.UPDATE_STATUS(?, ?) }";
 
     /**
@@ -124,6 +125,22 @@ public class AppointmentOracleDAO implements AppointmentDAO {
             return call.getInt(1);
         } catch (SQLException e) {
             throw new PersistenceException("No se pudo revisar la agenda del taller.", e);
+        }
+    }
+
+    /**
+     * Lee las bahías del taller con PKG_APPOINTMENTS.GET_BAY_COUNT.
+     */
+    @Override
+    public int bayCount(int workshopId) {
+        try (Connection connection = DatabaseConnection.getConnection();
+                CallableStatement call = connection.prepareCall(CALL_BAY_COUNT)) {
+            call.registerOutParameter(1, Types.NUMERIC); // bahías del taller
+            call.setInt(2, workshopId);
+            call.execute();
+            return call.getInt(1);
+        } catch (SQLException e) {
+            throw new PersistenceException("No se pudieron leer las bahías del taller.", e);
         }
     }
 

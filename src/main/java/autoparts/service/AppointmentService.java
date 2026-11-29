@@ -22,8 +22,8 @@ import java.util.List;
  * Una cita se agenda en horas en punto, de 8:00 a 17:00, de lunes a sábado,
  * con al menos una hora de anticipación, para un servicio activo. Un cliente
  * no puede tener dos citas vigentes para el mismo servicio a la misma hora, y
- * un taller no puede tener dos citas vigentes a la misma hora (aunque sean de
- * servicios o clientes distintos). El administrador confirma o cancela
+ * un taller acepta tantas citas vigentes a la misma hora como bahías tenga
+ * (aunque sean de servicios o clientes distintos). El administrador confirma o cancela
  * cualquier cita. Las validaciones lanzan {@link InvalidDataException}.
  *
  * @author Héctor Guevara
@@ -105,8 +105,9 @@ public class AppointmentService {
                 throw new InvalidDataException("Ya tienes una cita para ese servicio a esa hora.");
             }
         }
-        if (appointmentDAO.countActiveAtWorkshop(service.getWorkshopId(), when) > 0) {
-            throw new InvalidDataException("Ese taller ya tiene una cita a esa hora. Elige otra hora.");
+        int bays = appointmentDAO.bayCount(service.getWorkshopId());
+        if (appointmentDAO.countActiveAtWorkshop(service.getWorkshopId(), when) >= bays) {
+            throw new InvalidDataException("Ese taller no tiene bahías libres a esa hora. Elige otra hora.");
         }
         Appointment appointment = new Appointment(0, user.getId(), serviceId, when, AppointmentStatus.PENDIENTE);
         appointmentDAO.save(appointment);
