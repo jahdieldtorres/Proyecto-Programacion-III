@@ -46,6 +46,7 @@
                         <MenuItem text="Inventario" onAction="#goToInventory"/>
                         <MenuItem text="Tarifas" onAction="#goToFees"/>
                         <MenuItem text="Afiliaciones" onAction="#goToAffiliations"/>
+                        <MenuItem text="Citas" onAction="#goToAdminAppointments"/>
                         <MenuItem text="Usuarios" onAction="#goToUsers"/>
                     </items>
                 </MenuButton>
@@ -61,9 +62,11 @@
 
                 <MenuButton fx:id="menuUser" styleClass="user-menu">
                     <items>
-                        <MenuItem text="Mi cuenta" onAction="#goToMyAccount"/>
+                        <MenuItem fx:id="itemMyAccount" text="Mi cuenta" onAction="#goToMyAccount"/>
+                        <MenuItem fx:id="itemAppointments" text="Mis citas" onAction="#goToAppointments"/>
+                        <MenuItem fx:id="itemRegister" text="Registrarme" onAction="#goToRegister"/>
                         <SeparatorMenuItem/>
-                        <MenuItem text="Cerrar sesión" onAction="#logout"/>
+                        <MenuItem fx:id="itemLogout" text="Cerrar sesión" onAction="#logout"/>
                     </items>
                 </MenuButton>
             </HBox>

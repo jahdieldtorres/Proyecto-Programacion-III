@@ -12,6 +12,7 @@ import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuButton;
+import javafx.scene.control.MenuItem;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -26,7 +27,11 @@ import javafx.util.Duration;
  * vehículos, socios, inventario, tarifas, afiliaciones y usuarios) solo lo ve
  * el admin.
  *
+ * Si la sesión es de invitado, el menú del usuario dice "Invitado" y ofrece
+ * Registrarme en vez de Mi cuenta, y el carrito no se muestra.
+ *
  * @author Jahdiel Torres
+ * @author Héctor Guevara (modo invitado)
  */
 public class DashboardController {
 
@@ -45,6 +50,8 @@ public class DashboardController {
     public static final String AFFILIATIONS = "Affiliations.fxml";
     public static final String USERS = "Users.fxml";
     public static final String MY_ACCOUNT = "MyAccount.fxml";
+    public static final String APPOINTMENTS = "Appointments.fxml";
+    public static final String ADMIN_APPOINTMENTS = "AdminAppointments.fxml";
 
     /** Margen de las pantallas normales. El Inicio ocupa todo el ancho, sin margen. */
     private static final Insets PAGE_PADDING = new Insets(24, 28, 24, 28);
@@ -70,6 +77,12 @@ public class DashboardController {
     private MenuButton menuAdmin;
     @FXML
     private MenuButton menuUser;
+    @FXML
+    private MenuItem itemMyAccount;
+    @FXML
+    private MenuItem itemRegister;
+    @FXML
+    private MenuItem itemAppointments;
     @FXML
     private Label lblCartCount;
 
@@ -130,6 +143,15 @@ public class DashboardController {
     }
 
     /**
+     * Abre Mis citas. La usa Servicios después de agendar una cita.
+     */
+    public static void openAppointments() {
+        if (current != null) {
+            current.goToAppointments();
+        }
+    }
+
+    /**
      * Actualiza el número del carrito en la barra. Lo llaman las pantallas
      * que agregan o quitan repuestos del carrito.
      */
@@ -141,18 +163,39 @@ public class DashboardController {
 
     /**
      * Muestra el nombre de quien inició sesión y oculta el menú Administrar
-     * si no es administrador.
+     * si no es administrador. Si es invitado, muestra "Invitado", ofrece
+     * Registrarme y oculta el carrito.
      */
     private void showUser() {
+        if (Session.isGuest()) {
+            showGuest();
+            return;
+        }
         User user = Session.getUser();
         if (user == null) {
             return;
         }
+        itemRegister.setVisible(false);
         menuUser.setText(firstName(user.getName()));
         boolean admin = Session.isAdmin();
         menuAdmin.setVisible(admin);
         menuAdmin.setManaged(admin); // setManaged(false) también quita el espacio que ocupa
         refreshCartCount();
+    }
+
+    /**
+     * Barra para el invitado: sin Administrar ni carrito, y con Registrarme
+     * en lugar de Mi cuenta.
+     */
+    private void showGuest() {
+        menuUser.setText("Invitado");
+        itemMyAccount.setVisible(false);
+        itemAppointments.setVisible(false);
+        itemRegister.setVisible(true);
+        menuAdmin.setVisible(false);
+        menuAdmin.setManaged(false);
+        btnCart.setVisible(false);
+        btnCart.setManaged(false);
     }
 
     /**
@@ -206,6 +249,9 @@ public class DashboardController {
 
     @FXML
     private void goToCart() {
+        if (Session.isGuest()) {
+            return; // el invitado no tiene carrito
+        }
         show(CART, btnCart);
     }
 
@@ -235,8 +281,45 @@ public class DashboardController {
     }
 
     @FXML
+    private void goToAppointments() {
+        if (Session.isGuest()) {
+            return; // el invitado no tiene citas
+        }
+        show(APPOINTMENTS, menuUser);
+    }
+
+    @FXML
+    private void goToAdminAppointments() {
+        if (!Session.isAdmin()) {
+            return; // solo el administrador gestiona todas las citas
+        }
+        show(ADMIN_APPOINTMENTS, menuAdmin);
+    }
+
+    @FXML
     private void goToMyAccount() {
+        if (Session.isGuest()) {
+            return; // el invitado no tiene cuenta
+        }
         show(MY_ACCOUNT, menuUser);
+    }
+
+    /**
+     * Opción Registrarme del invitado: cierra la sesión de invitado y abre el registro.
+     */
+    @FXML
+    private void goToRegister() {
+        openRegister();
+    }
+
+    /**
+     * Cierra la sesión de invitado y lleva a la pantalla de registro. También
+     * la usa la ventana "Regístrate para comprar" (GuestDialog).
+     */
+    public static void openRegister() {
+        Session.close();
+        current = null;
+        Navigator.goTo(Navigator.REGISTER);
     }
 
     @FXML
