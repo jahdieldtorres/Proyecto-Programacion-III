@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import javafx.animation.FadeTransition;
+import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.concurrent.Worker;
 import javafx.fxml.FXML;
@@ -54,6 +55,9 @@ import netscape.javascript.JSObject;
  */
 public class MapController {
 
+    /** Socio que debe quedar marcado al abrir el mapa (lo deja "Ver en el mapa"). */
+    private static Partner pendingFocus;
+
     @FXML
     private Label lblFrom;
     @FXML
@@ -81,10 +85,15 @@ public class MapController {
      * Java no lo borre de la memoria mientras la página lo usa.
      */
     private final MapBridge bridge = new MapBridge();
+    /** Socio que se marca en el mapa una sola vez, cuando ya están dibujados los pines. */
+    private Partner focusTarget;
 
-    /** Socio que debe quedar marcado al abrir el mapa (lo deja "Ver en el mapa"). */
-    private static Partner pendingFocus;
-
+    /**
+     * Deja un socio listo para marcarlo en el mapa la próxima vez que se abra
+     * la pantalla. Lo usa el botón "Ver en el mapa" de la página de una oferta.
+     *
+     * @param partner almacén o taller que se quiere ver; null para no marcar ninguno
+     */
     public static void setPendingFocus(Partner partner) {
         pendingFocus = partner;
     }
@@ -94,6 +103,8 @@ public class MapController {
      */
     @FXML
     private void initialize() {
+        focusTarget = pendingFocus;
+        pendingFocus = null; // se usa una sola vez, aunque el mapa no llegue a cargar
         loadPartners();
         loadMap();
     }
@@ -255,10 +266,14 @@ public class MapController {
                     + ", " + js(typeText(partner) + "<br>" + distanceText(item.distanceKm())) + ")");
         }
         run("fitAll()");
-        if (pendingFocus != null) {
-            Partner target = pendingFocus;
-            pendingFocus = null;
-            focusOnMap(target);
+        if (focusTarget != null) {
+            Partner target = focusTarget;
+            focusTarget = null;
+            // Espera a que el mapa termine de medir su tamaño (ver refreshSize en map.html);
+            // si se enfoca antes, el pin puede quedar descentrado.
+            PauseTransition wait = new PauseTransition(Duration.millis(300));
+            wait.setOnFinished(event -> focusOnMap(target));
+            wait.play();
         }
     }
 
