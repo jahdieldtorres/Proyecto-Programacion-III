@@ -52,6 +52,9 @@ public class DashboardController {
     public static final String MY_ACCOUNT = "MyAccount.fxml";
     public static final String APPOINTMENTS = "Appointments.fxml";
     public static final String ADMIN_APPOINTMENTS = "AdminAppointments.fxml";
+    public static final String ORDERS = "Orders.fxml";
+    public static final String ORDER_DETAIL = "OrderDetail.fxml";
+    public static final String ADMIN_ORDERS = "AdminOrders.fxml";
 
     /** Margen de las pantallas normales. El Inicio ocupa todo el ancho, sin margen. */
     private static final Insets PAGE_PADDING = new Insets(24, 28, 24, 28);
@@ -83,6 +86,8 @@ public class DashboardController {
     private MenuItem itemRegister;
     @FXML
     private MenuItem itemAppointments;
+    @FXML
+    private MenuItem itemOrders;
     @FXML
     private Label lblCartCount;
 
@@ -152,6 +157,29 @@ public class DashboardController {
     }
 
     /**
+     * Abre Mis pedidos. La usa la página de un pedido para volver.
+     */
+    public static void openOrders() {
+        if (current != null) {
+            current.goToOrders();
+        }
+    }
+
+    /**
+     * Abre la página de seguimiento de un pedido. La usan Mis pedidos y el
+     * carrito al confirmar.
+     *
+     * @param orderId identificador del pedido
+     * @param placed  true si el cliente lo acaba de confirmar
+     */
+    public static void openOrder(int orderId, boolean placed) {
+        OrderDetailController.setOrder(orderId, placed);
+        if (current != null) {
+            current.show(ORDER_DETAIL, current.menuUser);
+        }
+    }
+
+    /**
      * Actualiza el número del carrito en la barra. Lo llaman las pantallas
      * que agregan o quitan repuestos del carrito.
      */
@@ -191,6 +219,7 @@ public class DashboardController {
         menuUser.setText("Invitado");
         itemMyAccount.setVisible(false);
         itemAppointments.setVisible(false);
+        itemOrders.setVisible(false);
         itemRegister.setVisible(true);
         menuAdmin.setVisible(false);
         menuAdmin.setManaged(false);
@@ -278,6 +307,22 @@ public class DashboardController {
     @FXML
     private void goToUsers() {
         show(USERS, menuAdmin);
+    }
+
+    @FXML
+    private void goToOrders() {
+        if (Session.isGuest()) {
+            return; // el invitado no tiene pedidos
+        }
+        show(ORDERS, menuUser);
+    }
+
+    @FXML
+    private void goToAdminOrders() {
+        if (!Session.isAdmin()) {
+            return; // solo el administrador coordina los pedidos
+        }
+        show(ADMIN_ORDERS, menuAdmin);
     }
 
     @FXML
