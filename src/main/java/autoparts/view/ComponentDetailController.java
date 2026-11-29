@@ -182,12 +182,22 @@ public class ComponentDetailController {
         Button add = new Button("Agregar");
         add.getStyleClass().add("action-button");
         add.setOnAction(event -> addToCart(offer, quantity.getValue()));
+        Button view = new Button("Ver oferta");
+        view.getStyleClass().add("link-button");
+        view.setOnAction(event -> DashboardController.openOffer(item, offer));
 
         Region space = new Region();
         HBox.setHgrow(space, Priority.ALWAYS);
-        HBox row = new HBox(16, offerPhoto(offer), left, space, priceBox, quantity, add);
+        HBox row = new HBox(16, offerPhoto(offer), left, space, priceBox, quantity, add, view);
         row.setAlignment(Pos.CENTER_LEFT);
         row.getStyleClass().addAll("card", "offer-row");
+        row.setStyle("-fx-cursor: hand;");
+        // Clic en la fila abre la página de la oferta; los botones y la cantidad siguen funcionando.
+        row.setOnMouseClicked(event -> {
+            if (!OfferDetailController.clickedControl(event, row)) {
+                DashboardController.openOffer(item, offer);
+            }
+        });
         return row;
     }
 

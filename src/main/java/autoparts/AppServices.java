@@ -12,6 +12,7 @@ import autoparts.dao.oracle.FeeOracleDAO;
 import autoparts.dao.oracle.InventoryImageOracleDAO;
 import autoparts.dao.oracle.InventoryOracleDAO;
 import autoparts.dao.oracle.PartnerOracleDAO;
+import autoparts.dao.oracle.PriceHistoryOracleDAO;
 import autoparts.dao.oracle.UserOracleDAO;
 import autoparts.dao.oracle.VehicleOracleDAO;
 import autoparts.dao.oracle.WorkshopServiceOracleDAO;
@@ -25,6 +26,7 @@ import autoparts.service.FeeService;
 import autoparts.service.InventoryImageService;
 import autoparts.service.InventoryService;
 import autoparts.service.PartnerService;
+import autoparts.service.PriceHistoryService;
 import autoparts.service.ServiceCatalogService;
 import autoparts.service.UserLocationService;
 import autoparts.service.UserService;
@@ -70,6 +72,9 @@ public class AppServices {
             new ServiceCatalogService(new WorkshopServiceOracleDAO());
     private static final AppointmentService APPOINTMENT_SERVICE =
             new AppointmentService(new AppointmentOracleDAO(), new WorkshopServiceOracleDAO());
+
+    private static final PriceHistoryService PRICE_HISTORY_SERVICE =
+            new PriceHistoryService(new PriceHistoryOracleDAO());
 
     public static UserService users() {
         return USER_SERVICE;
@@ -125,5 +130,9 @@ public class AppServices {
 
     public static AppointmentService appointments() {
         return APPOINTMENT_SERVICE;
+    }
+
+    public static PriceHistoryService priceHistory() {
+        return PRICE_HISTORY_SERVICE;
     }
 }

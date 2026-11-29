@@ -82,6 +82,13 @@ public class MapController {
      */
     private final MapBridge bridge = new MapBridge();
 
+    /** Socio que debe quedar marcado al abrir el mapa (lo deja "Ver en el mapa"). */
+    private static Partner pendingFocus;
+
+    public static void setPendingFocus(Partner partner) {
+        pendingFocus = partner;
+    }
+
     /**
      * JavaFX llama este método automáticamente al cargar la pantalla.
      */
@@ -248,6 +255,11 @@ public class MapController {
                     + ", " + js(typeText(partner) + "<br>" + distanceText(item.distanceKm())) + ")");
         }
         run("fitAll()");
+        if (pendingFocus != null) {
+            Partner target = pendingFocus;
+            pendingFocus = null;
+            focusOnMap(target);
+        }
     }
 
     /**

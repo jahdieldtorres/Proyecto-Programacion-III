@@ -81,4 +81,21 @@ public class VehicleService {
         }
         return result;
     }
+
+    /**
+     * Devuelve los vehículos activos compatibles con un repuesto.
+     *
+     * @param componentId identificador del repuesto
+     * @return lista de vehículos compatibles (puede estar vacía)
+     */
+    public List<Vehicle> findCompatibleVehicles(int componentId) {
+        List<Vehicle> result = new ArrayList<>();
+        for (int vehicleId : compatibilityDAO.listVehicleIds(componentId)) {
+            Vehicle vehicle = vehicleDAO.findById(vehicleId);
+            if (vehicle != null && Status.ACTIVO.equals(vehicle.getStatus())) {
+                result.add(vehicle);
+            }
+        }
+        return result;
+    }
 }

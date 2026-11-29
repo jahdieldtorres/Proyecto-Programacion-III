@@ -5,7 +5,9 @@ import autoparts.exception.InvalidDataException;
 import autoparts.model.InventoryImage;
 import autoparts.util.ImageStorage;
 import java.io.File;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -49,6 +51,25 @@ public class InventoryImageService {
             cache.put(inventoryId, searchMainImage(inventoryId));
         }
         return cache.get(inventoryId);
+    }
+
+    /**
+     * Devuelve las direcciones de todas las fotos de la oferta (la principal
+     * primero), solo de las que existen en la carpeta de imágenes. Sirve para
+     * la galería de la página de la oferta.
+     *
+     * @param inventoryId identificador de la oferta
+     * @return direcciones file:/... de las fotos; vacía si no tiene
+     */
+    public List<String> findAllImageUrls(int inventoryId) {
+        List<String> urls = new ArrayList<>();
+        for (InventoryImage image : imageDAO.listByInventory(inventoryId)) {
+            if (ImageStorage.exists(ImageStorage.INVENTORY_DIR, image.getFileName())) {
+                urls.add(ImageStorage.resolve(ImageStorage.INVENTORY_DIR, image.getFileName())
+                        .toUri().toString());
+            }
+        }
+        return urls;
     }
 
     /**

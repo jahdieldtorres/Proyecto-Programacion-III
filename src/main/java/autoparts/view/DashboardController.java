@@ -1,6 +1,8 @@
 package autoparts.view;
 
 import autoparts.model.CatalogItem;
+import autoparts.model.Offer;
+import autoparts.model.Partner;
 import autoparts.model.User;
 import autoparts.service.Session;
 import javafx.animation.FadeTransition;
@@ -38,6 +40,7 @@ public class DashboardController {
     public static final String HOME = "Home.fxml";
     public static final String SHOP = "Shop.fxml";
     public static final String DETAIL = "ComponentDetail.fxml";
+    public static final String OFFER = "OfferDetail.fxml";
     public static final String CATALOG = "Catalog.fxml";
     public static final String COMPARATOR = "Comparator.fxml";
     public static final String VEHICLES = "Vehicles.fxml";
@@ -121,6 +124,32 @@ public class DashboardController {
         ComponentDetailController.setItem(item);
         if (current != null) {
             current.show(DETAIL, current.btnCatalog);
+        }
+    }
+
+    /**
+     * Abre la página de una oferta (galería, ficha técnica, almacén y más).
+     *
+     * @param item  el repuesto al que pertenece la oferta
+     * @param offer la oferta elegida
+     */
+    public static void openOffer(CatalogItem item, Offer offer) {
+        OfferDetailController.setOffer(item, offer);
+        if (current != null) {
+            current.show(OFFER, current.btnCatalog);
+        }
+    }
+
+    /**
+     * Abre "Talleres cerca" y deja marcado en el mapa el almacén o taller
+     * indicado. La usa el botón "Ver en el mapa" de la página de una oferta.
+     *
+     * @param partner el socio que se quiere ver en el mapa
+     */
+    public static void openMapAt(Partner partner) {
+        MapController.setPendingFocus(partner);
+        if (current != null) {
+            current.goToMap();
         }
     }
 
