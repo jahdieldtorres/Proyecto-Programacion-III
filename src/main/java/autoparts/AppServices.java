@@ -1,6 +1,7 @@
 package autoparts;
 
 import autoparts.dao.local.UserLocationPreferencesDAO;
+import autoparts.dao.oracle.AddressOracleDAO;
 import autoparts.dao.oracle.AffiliationOracleDAO;
 import autoparts.dao.oracle.AppointmentOracleDAO;
 import autoparts.dao.oracle.BrandOracleDAO;
@@ -11,10 +12,12 @@ import autoparts.dao.oracle.ComponentOracleDAO;
 import autoparts.dao.oracle.FeeOracleDAO;
 import autoparts.dao.oracle.InventoryImageOracleDAO;
 import autoparts.dao.oracle.InventoryOracleDAO;
+import autoparts.dao.oracle.OrderOracleDAO;
 import autoparts.dao.oracle.PartnerOracleDAO;
 import autoparts.dao.oracle.UserOracleDAO;
 import autoparts.dao.oracle.VehicleOracleDAO;
 import autoparts.dao.oracle.WorkshopServiceOracleDAO;
+import autoparts.service.AddressService;
 import autoparts.service.AffiliationService;
 import autoparts.service.AppointmentService;
 import autoparts.service.CatalogService;
@@ -24,6 +27,7 @@ import autoparts.service.ComponentService;
 import autoparts.service.FeeService;
 import autoparts.service.InventoryImageService;
 import autoparts.service.InventoryService;
+import autoparts.service.OrderService;
 import autoparts.service.PartnerService;
 import autoparts.service.ServiceCatalogService;
 import autoparts.service.UserLocationService;
@@ -68,6 +72,8 @@ public class AppServices {
             new UserLocationService(new UserLocationPreferencesDAO());
     private static final ServiceCatalogService SERVICE_CATALOG_SERVICE =
             new ServiceCatalogService(new WorkshopServiceOracleDAO());
+    private static final OrderService ORDER_SERVICE = new OrderService(new OrderOracleDAO());
+    private static final AddressService ADDRESS_SERVICE = new AddressService(new AddressOracleDAO());
     private static final AppointmentService APPOINTMENT_SERVICE =
             new AppointmentService(new AppointmentOracleDAO(), new WorkshopServiceOracleDAO());
 
@@ -125,5 +131,13 @@ public class AppServices {
 
     public static AppointmentService appointments() {
         return APPOINTMENT_SERVICE;
+    }
+
+    public static AddressService addresses() {
+        return ADDRESS_SERVICE;
+    }
+
+    public static OrderService orders() {
+        return ORDER_SERVICE;
     }
 }
