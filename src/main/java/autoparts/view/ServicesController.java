@@ -1,7 +1,6 @@
 package autoparts.view;
 
 import autoparts.AppServices;
-import autoparts.exception.InvalidDataException;
 import autoparts.exception.PersistenceException;
 import autoparts.model.Fee;
 import autoparts.model.Status;
@@ -9,12 +8,10 @@ import autoparts.model.Workshop;
 import autoparts.model.WorkshopService;
 import autoparts.service.Session;
 import autoparts.util.ImageStorage;
-import java.io.File;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import javafx.fxml.FXML;
-import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.control.Button;
@@ -29,7 +26,6 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.Rectangle;
-import javafx.stage.FileChooser;
 
 /**
  * Controlador de Servicios (Services.fxml).
@@ -193,20 +189,14 @@ public class ServicesController {
     /**
      * Parte de arriba de la tarjeta: la foto del taller, recortada para llenar
      * el ancho. Si el taller no tiene foto (o el archivo no está), muestra el
-     * ícono de llave como respaldo. Arriba a la derecha lleva el botón para
-     * subir o cambiar la foto.
+     * ícono de llave como respaldo. La fotografía se administra desde el
+     * formulario de socios del panel administrativo.
      */
     private StackPane photo(Workshop workshop) {
         StackPane box = new StackPane();
         box.setMinSize(0, PHOTO_HEIGHT);
         box.setPrefHeight(PHOTO_HEIGHT);
         box.setMaxHeight(PHOTO_HEIGHT);
-
-        Button change = new Button();
-        change.getStyleClass().add("photo-button");
-        StackPane.setAlignment(change, Pos.TOP_RIGHT);
-        StackPane.setMargin(change, new Insets(8));
-        change.setOnAction(event -> changePhoto(workshop, box, change));
 
         // Un solo oyente: recorta la foto que esté mostrando el recuadro en ese momento
         box.widthProperty().addListener((observable, oldWidth, width) -> {
@@ -215,7 +205,7 @@ public class ServicesController {
                 cover(view, image, width.doubleValue());
             }
         });
-        showPhoto(box, workshop, change);
+        showPhoto(box, workshop);
 
         // Recorte con las esquinas de arriba redondeadas, igual que la tarjeta.
         // Es más alto que la foto para que las esquinas de abajo queden rectas.
@@ -230,9 +220,8 @@ public class ServicesController {
 
     /**
      * Pone en el recuadro la foto actual del taller, o el ícono si no tiene.
-     * Se usa al armar la tarjeta y otra vez después de subir una foto nueva.
      */
-    private void showPhoto(StackPane box, Workshop workshop, Button change) {
+    private void showPhoto(StackPane box, Workshop workshop) {
         box.getChildren().clear();
         box.getStyleClass().removeAll("service-photo", "service-photo-empty");
         box.getProperties().remove(PHOTO_VIEW);
@@ -245,7 +234,6 @@ public class ServicesController {
             icon.setScaleX(2.4);
             icon.setScaleY(2.4);
             box.getChildren().add(icon);
-            change.setText("Subir foto");
         } else {
             box.getStyleClass().add("service-photo");
             ImageView view = new ImageView(image);
@@ -255,38 +243,6 @@ public class ServicesController {
             box.getProperties().put(PHOTO_IMAGE, image);
             cover(view, image, box.getWidth());
             box.getChildren().add(view);
-            change.setText("Cambiar foto");
-        }
-        box.getChildren().add(change);
-    }
-
-    /**
-     * Botón "Subir foto" / "Cambiar foto": abre el selector de archivos y guarda
-     * la foto elegida (.jpg o .png) en el taller, con el mismo servicio que usa
-     * el formulario de socios. Si es invitado, abre la ventana "Regístrate".
-     */
-    private void changePhoto(Workshop workshop, StackPane box, Button source) {
-        if (!Session.requireAccount()) {
-            GuestDialog.show(source);
-            return;
-        }
-        FileChooser chooser = new FileChooser();
-        chooser.setTitle("Elegir la foto del taller");
-        chooser.getExtensionFilters().add(
-                new FileChooser.ExtensionFilter("Fotos (*.jpg, *.jpeg, *.png)", "*.jpg", "*.jpeg", "*.png"));
-        File file = chooser.showOpenDialog(source.getScene().getWindow());
-        if (file == null) {
-            return;
-        }
-        try {
-            AppServices.partners().changePhoto(workshop.getId(), file);
-            // changePhoto guarda en la base; aquí se trae el nombre nuevo para volver a dibujar la foto
-            AppServices.partners().findById(workshop.getId())
-                    .ifPresent(updated -> workshop.setImageFile(updated.getImageFile()));
-            lblMessage.setText("");
-            showPhoto(box, workshop, source);
-        } catch (InvalidDataException | PersistenceException e) {
-            lblMessage.setText(e.getMessage());
         }
     }
 
