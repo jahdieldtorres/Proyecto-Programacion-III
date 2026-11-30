@@ -9,7 +9,8 @@
   fondo del mapa (las calles) se descarga de internet.
 
   Java llama estas funciones con engine.executeScript(...):
-    setUser, addMarker, clearMarkers, focusMarker, fitAll, startPicking.
+    setUser, addMarker (con la foto del socio), clearMarkers, focusMarker,
+    fitAll, startPicking.
   El mapa le avisa a Java con el objeto "app" (MapController.MapBridge):
     app.locationPicked(lat, lng) y app.tilesFailed().
 -->
@@ -18,6 +19,8 @@
   html, body, #map { margin: 0; height: 100%; }
   body { font-family: "Segoe UI", Arial, sans-serif; }
   .leaflet-popup-content { font-size: 13px; line-height: 1.4; }
+  .popup-photo { display: block; width: 180px; height: 100px; object-fit: cover;
+                 border-radius: 8px; margin-bottom: 6px; }
 </style>
 </head>
 <body>
@@ -66,12 +69,17 @@
     }).addTo(map).bindTooltip(label);
   }
 
-  // Pin de un almacén (azul) o de un taller (ámbar)
-  function addMarker(id, lat, lng, name, isWorkshop, info) {
+  // Pin de un almacén (azul) o de un taller (ámbar). En la ventanita va la
+  // foto del socio arriba del nombre (photo es null si no tiene; si la foto
+  // no carga, se oculta y queda solo el texto).
+  function addMarker(id, lat, lng, name, isWorkshop, info, photo) {
     var color = isWorkshop ? '#B45309' : '#0369A1';
+    var picture = photo
+        ? '<img class="popup-photo" src="' + photo + '" onerror="this.style.display=\'none\'">'
+        : '';
     markers[id] = L.circleMarker([lat, lng], {
       radius: 10, color: '#FFFFFF', weight: 3, fillColor: color, fillOpacity: 1
-    }).addTo(map).bindPopup('<b>' + name + '</b><br>' + info);
+    }).addTo(map).bindPopup(picture + '<b>' + name + '</b><br>' + info);
   }
 
   function clearMarkers() {
