@@ -21,7 +21,7 @@
         <HBox spacing="22" alignment="CENTER_LEFT" prefHeight="64" styleClass="topbar">
             <HBox spacing="10" alignment="CENTER_LEFT" onMouseClicked="#goToHome" styleClass="brand">
                 <ImageView fitHeight="36" fitWidth="36" preserveRatio="true">
-                    <image><Image url="@images/logo.png"/></image>
+                    <image><Image url="@images/logo-arbol.png"/></image>
                 </ImageView>
                 <Label text="ORIGEN" styleClass="brand-name"/>
             </HBox>
@@ -46,6 +46,8 @@
                         <MenuItem text="Inventario" onAction="#goToInventory"/>
                         <MenuItem text="Tarifas" onAction="#goToFees"/>
                         <MenuItem text="Afiliaciones" onAction="#goToAffiliations"/>
+                        <MenuItem text="Pedidos" onAction="#goToAdminOrders"/>
+                        <MenuItem text="Citas" onAction="#goToAdminAppointments"/>
                         <MenuItem text="Usuarios" onAction="#goToUsers"/>
                     </items>
                 </MenuButton>
@@ -61,9 +63,12 @@
 
                 <MenuButton fx:id="menuUser" styleClass="user-menu">
                     <items>
-                        <MenuItem text="Mi cuenta" onAction="#goToMyAccount"/>
+                        <MenuItem fx:id="itemMyAccount" text="Mi cuenta" onAction="#goToMyAccount"/>
+                        <MenuItem fx:id="itemOrders" text="Mis pedidos" onAction="#goToOrders"/>
+                        <MenuItem fx:id="itemAppointments" text="Mis citas" onAction="#goToAppointments"/>
+                        <MenuItem fx:id="itemRegister" text="Registrarme" onAction="#goToRegister"/>
                         <SeparatorMenuItem/>
-                        <MenuItem text="Cerrar sesión" onAction="#logout"/>
+                        <MenuItem fx:id="itemLogout" text="Cerrar sesión" onAction="#logout"/>
                     </items>
                 </MenuButton>
             </HBox>

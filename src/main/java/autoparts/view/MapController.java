@@ -22,14 +22,19 @@ import javafx.application.Platform;
 import javafx.concurrent.Worker;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
+import javafx.geometry.Rectangle2D;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.Rectangle;
 import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import javafx.util.Duration;
@@ -54,6 +59,9 @@ import netscape.javascript.JSObject;
  */
 public class MapController {
 
+    /** Tamaño de la foto del socio en cada tarjeta de la lista. */
+    private static final double CARD_PHOTO_SIZE = 56;
+
     @FXML
     private Label lblFrom;
     @FXML
@@ -74,6 +82,8 @@ public class MapController {
     private Label lblPickHint;
 
     private WebEngine engine;
+    /** Socio al que se debe enfocar apenas cargue el mapa (lo deja listo la página de una oferta). */
+    private static Integer pendingFocusId;
     private boolean mapReady;
     private List<NearbyPartner> nearby = new ArrayList<>();
     /**
@@ -89,6 +99,15 @@ public class MapController {
     private void initialize() {
         loadPartners();
         loadMap();
+    }
+
+    /**
+     * Deja anotado el socio al que debe ir el mapa al abrirse.
+     *
+     * @param partnerId identificador del almacén o taller
+     */
+    public static void setPendingFocus(int partnerId) {
+        pendingFocusId = partnerId;
     }
 
     // ---------- Lista ----------
@@ -118,8 +137,7 @@ public class MapController {
      */
     private VBox partnerCard(NearbyPartner item) {
         Partner partner = item.partner();
-        StackPane icon = new StackPane(Icons.create(item.isWorkshop() ? Icons.WRENCH : Icons.STORE));
-        icon.getStyleClass().addAll("category-icon", item.isWorkshop() ? "icon-workshop" : "icon-store");
+        Node icon = partnerPhoto(partner, item.isWorkshop(), CARD_PHOTO_SIZE);
 
         Label name = new Label(partner.getCompanyName());
         name.getStyleClass().add("offer-supplier");
@@ -147,6 +165,62 @@ public class MapController {
         card.getStyleClass().addAll("card", "partner-card");
         card.setOnMouseClicked(event -> focusOnMap(partner));
         return card;
+    }
+
+    /**
+     * Foto cuadrada del socio, con las esquinas redondeadas. Si no tiene foto,
+     * devuelve el ícono de taller o de almacén, como antes. La usa también la
+     * pantalla de Inicio.
+     *
+     * La foto es un archivo de images/partners (no se consulta la base) y se
+     * carga en segundo plano y en tamaño pequeño, para no frenar la pantalla.
+     *
+     * @param partner    almacén o taller
+     * @param isWorkshop true si es taller (para elegir el ícono de respaldo)
+     * @param size       lado del cuadrado, en píxeles
+     * @return la foto o el ícono
+     */
+    static Node partnerPhoto(Partner partner, boolean isWorkshop, double size) {
+        String url = AppServices.partners().findPhotoUrl(partner);
+        if (url == null) {
+            StackPane icon = new StackPane(Icons.create(isWorkshop ? Icons.WRENCH : Icons.STORE));
+            icon.getStyleClass().addAll("category-icon", isWorkshop ? "icon-workshop" : "icon-store");
+            return icon;
+        }
+        // Se pide al doble del alto para que se vea nítida; el último true = carga en segundo plano
+        Image image = new Image(url, 0, size * 2, true, true, true);
+        ImageView view = new ImageView(image);
+        view.setFitWidth(size);
+        view.setFitHeight(size);
+        // Cuando termina de cargar, se toma el centro de la foto para que quede cuadrada sin deformarse
+        image.progressProperty().addListener((observable, oldValue, progress) -> {
+            if (progress.doubleValue() >= 1) {
+                cropToSquare(view, image);
+            }
+        });
+        cropToSquare(view, image);
+
+        Rectangle clip = new Rectangle(size, size);
+        clip.setArcWidth(16);
+        clip.setArcHeight(16);
+        view.setClip(clip);
+
+        StackPane box = new StackPane(view);
+        box.getStyleClass().add("partner-photo");
+        box.setMinSize(size, size);
+        box.setMaxSize(size, size);
+        return box;
+    }
+
+    /** Muestra solo el cuadrado del centro de la foto. */
+    private static void cropToSquare(ImageView view, Image image) {
+        double width = image.getWidth();
+        double height = image.getHeight();
+        if (width <= 0 || height <= 0) {
+            return; // todavía no ha cargado
+        }
+        double side = Math.min(width, height);
+        view.setViewport(new Rectangle2D((width - side) / 2, (height - side) / 2, side, side));
     }
 
     private String typeText(Partner partner) {
@@ -243,11 +317,17 @@ public class MapController {
         run("setUser(" + user.latitude() + ", " + user.longitude() + ", " + js(label) + ")");
         for (NearbyPartner item : nearby) {
             Partner partner = item.partner();
+            String photo = AppServices.partners().findPhotoUrl(partner);
             run("addMarker(" + partner.getId() + ", " + partner.getLatitude() + ", " + partner.getLongitude()
                     + ", " + js(partner.getCompanyName()) + ", " + item.isWorkshop()
-                    + ", " + js(typeText(partner) + "<br>" + distanceText(item.distanceKm())) + ")");
+                    + ", " + js(typeText(partner) + "<br>" + distanceText(item.distanceKm()))
+                    + ", " + (photo == null ? "null" : js(photo)) + ")");
         }
         run("fitAll()");
+        if (pendingFocusId != null) {
+            run("focusMarker(" + pendingFocusId + ")");
+            pendingFocusId = null;
+        }
     }
 
     /**

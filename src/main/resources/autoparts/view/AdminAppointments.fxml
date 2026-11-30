@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.collections.FXCollections?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Citas (Administrar): todas las citas de los clientes, para confirmarlas o cancelarlas -->
+<ScrollPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="autoparts.view.AdminAppointmentsController" fitToWidth="true" styleClass="clear-scroll">
+    <VBox spacing="18">
+        <VBox spacing="2">
+            <Label text="Citas de los talleres" styleClass="page-title"/>
+            <Label fx:id="lblCount" styleClass="secondary-text"/>
+        </VBox>
+
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <Label text="Mostrar" styleClass="secondary-text"/>
+            <ComboBox fx:id="cmbFilter" onAction="#load">
+                <items>
+                    <FXCollections fx:factory="observableArrayList">
+                        <String fx:value="Todas"/>
+                        <String fx:value="Pendientes"/>
+                        <String fx:value="Confirmadas"/>
+                        <String fx:value="Canceladas"/>
+                    </FXCollections>
+                </items>
+            </ComboBox>
+        </HBox>
+
+        <Label fx:id="lblMessage" styleClass="error-message" wrapText="true"/>
+        <VBox fx:id="listBox" spacing="12" maxWidth="860"/>
+
+        <!-- Estado vacío -->
+        <VBox fx:id="emptyBox" spacing="10" visible="false" managed="false" maxWidth="860" styleClass="card">
+            <Label text="No hay citas para mostrar" styleClass="section-title"/>
+            <Label text="Cuando los clientes agenden citas desde Servicios, aparecerán aquí."
+                   styleClass="secondary-text" wrapText="true"/>
+        </VBox>
+    </VBox>
+</ScrollPane>

@@ -1,6 +1,7 @@
 package autoparts.view;
 
 import autoparts.model.CatalogItem;
+import autoparts.model.Offer;
 import autoparts.model.User;
 import autoparts.service.Session;
 import javafx.animation.FadeTransition;
@@ -12,6 +13,7 @@ import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuButton;
+import javafx.scene.control.MenuItem;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -26,13 +28,18 @@ import javafx.util.Duration;
  * vehículos, socios, inventario, tarifas, afiliaciones y usuarios) solo lo ve
  * el admin.
  *
+ * Si la sesión es de invitado, el menú del usuario dice "Invitado" y ofrece
+ * Registrarme en vez de Mi cuenta, y el carrito no se muestra.
+ *
  * @author Jahdiel Torres
+ * @author Héctor Guevara (modo invitado)
  */
 public class DashboardController {
 
     public static final String HOME = "Home.fxml";
     public static final String SHOP = "Shop.fxml";
     public static final String DETAIL = "ComponentDetail.fxml";
+    public static final String OFFER_DETAIL = "OfferDetail.fxml";
     public static final String CATALOG = "Catalog.fxml";
     public static final String COMPARATOR = "Comparator.fxml";
     public static final String VEHICLES = "Vehicles.fxml";
@@ -45,6 +52,11 @@ public class DashboardController {
     public static final String AFFILIATIONS = "Affiliations.fxml";
     public static final String USERS = "Users.fxml";
     public static final String MY_ACCOUNT = "MyAccount.fxml";
+    public static final String APPOINTMENTS = "Appointments.fxml";
+    public static final String ADMIN_APPOINTMENTS = "AdminAppointments.fxml";
+    public static final String ORDERS = "Orders.fxml";
+    public static final String ORDER_DETAIL = "OrderDetail.fxml";
+    public static final String ADMIN_ORDERS = "AdminOrders.fxml";
 
     /** Margen de las pantallas normales. El Inicio ocupa todo el ancho, sin margen. */
     private static final Insets PAGE_PADDING = new Insets(24, 28, 24, 28);
@@ -70,6 +82,14 @@ public class DashboardController {
     private MenuButton menuAdmin;
     @FXML
     private MenuButton menuUser;
+    @FXML
+    private MenuItem itemMyAccount;
+    @FXML
+    private MenuItem itemRegister;
+    @FXML
+    private MenuItem itemAppointments;
+    @FXML
+    private MenuItem itemOrders;
     @FXML
     private Label lblCartCount;
 
@@ -112,6 +132,31 @@ public class DashboardController {
     }
 
     /**
+     * Abre la página de una oferta concreta de un repuesto.
+     *
+     * @param item  repuesto al que pertenece la oferta
+     * @param offer oferta de un almacén que se quiere ver
+     */
+    public static void openOffer(CatalogItem item, Offer offer) {
+        OfferDetailController.setOffer(item, offer);
+        if (current != null) {
+            current.show(OFFER_DETAIL, current.btnCatalog);
+        }
+    }
+
+    /**
+     * Abre el mapa y lleva la vista hasta el pin del almacén o taller indicado.
+     *
+     * @param partnerId identificador del socio
+     */
+    public static void openMapAt(int partnerId) {
+        MapController.setPendingFocus(partnerId);
+        if (current != null) {
+            current.goToMap();
+        }
+    }
+
+    /**
      * Abre "Talleres cerca" con el mapa. La usa la sección "Cerca de ti" de Inicio.
      */
     public static void openMap() {
@@ -130,6 +175,38 @@ public class DashboardController {
     }
 
     /**
+     * Abre Mis citas. La usa Servicios después de agendar una cita.
+     */
+    public static void openAppointments() {
+        if (current != null) {
+            current.goToAppointments();
+        }
+    }
+
+    /**
+     * Abre Mis pedidos. La usa la página de un pedido para volver.
+     */
+    public static void openOrders() {
+        if (current != null) {
+            current.goToOrders();
+        }
+    }
+
+    /**
+     * Abre la página de seguimiento de un pedido. La usan Mis pedidos y el
+     * carrito al confirmar.
+     *
+     * @param orderId identificador del pedido
+     * @param placed  true si el cliente lo acaba de confirmar
+     */
+    public static void openOrder(int orderId, boolean placed) {
+        OrderDetailController.setOrder(orderId, placed);
+        if (current != null) {
+            current.show(ORDER_DETAIL, current.menuUser);
+        }
+    }
+
+    /**
      * Actualiza el número del carrito en la barra. Lo llaman las pantallas
      * que agregan o quitan repuestos del carrito.
      */
@@ -141,18 +218,40 @@ public class DashboardController {
 
     /**
      * Muestra el nombre de quien inició sesión y oculta el menú Administrar
-     * si no es administrador.
+     * si no es administrador. Si es invitado, muestra "Invitado", ofrece
+     * Registrarme y oculta el carrito.
      */
     private void showUser() {
+        if (Session.isGuest()) {
+            showGuest();
+            return;
+        }
         User user = Session.getUser();
         if (user == null) {
             return;
         }
+        itemRegister.setVisible(false);
         menuUser.setText(firstName(user.getName()));
         boolean admin = Session.isAdmin();
         menuAdmin.setVisible(admin);
         menuAdmin.setManaged(admin); // setManaged(false) también quita el espacio que ocupa
         refreshCartCount();
+    }
+
+    /**
+     * Barra para el invitado: sin Administrar ni carrito, y con Registrarme
+     * en lugar de Mi cuenta.
+     */
+    private void showGuest() {
+        menuUser.setText("Invitado");
+        itemMyAccount.setVisible(false);
+        itemAppointments.setVisible(false);
+        itemOrders.setVisible(false);
+        itemRegister.setVisible(true);
+        menuAdmin.setVisible(false);
+        menuAdmin.setManaged(false);
+        btnCart.setVisible(false);
+        btnCart.setManaged(false);
     }
 
     /**
@@ -206,6 +305,9 @@ public class DashboardController {
 
     @FXML
     private void goToCart() {
+        if (Session.isGuest()) {
+            return; // el invitado no tiene carrito
+        }
         show(CART, btnCart);
     }
 
@@ -235,8 +337,61 @@ public class DashboardController {
     }
 
     @FXML
+    private void goToOrders() {
+        if (Session.isGuest()) {
+            return; // el invitado no tiene pedidos
+        }
+        show(ORDERS, menuUser);
+    }
+
+    @FXML
+    private void goToAdminOrders() {
+        if (!Session.isAdmin()) {
+            return; // solo el administrador coordina los pedidos
+        }
+        show(ADMIN_ORDERS, menuAdmin);
+    }
+
+    @FXML
+    private void goToAppointments() {
+        if (Session.isGuest()) {
+            return; // el invitado no tiene citas
+        }
+        show(APPOINTMENTS, menuUser);
+    }
+
+    @FXML
+    private void goToAdminAppointments() {
+        if (!Session.isAdmin()) {
+            return; // solo el administrador gestiona todas las citas
+        }
+        show(ADMIN_APPOINTMENTS, menuAdmin);
+    }
+
+    @FXML
     private void goToMyAccount() {
+        if (Session.isGuest()) {
+            return; // el invitado no tiene cuenta
+        }
         show(MY_ACCOUNT, menuUser);
+    }
+
+    /**
+     * Opción Registrarme del invitado: cierra la sesión de invitado y abre el registro.
+     */
+    @FXML
+    private void goToRegister() {
+        openRegister();
+    }
+
+    /**
+     * Cierra la sesión de invitado y lleva a la pantalla de registro. También
+     * la usa la ventana "Regístrate para comprar" (GuestDialog).
+     */
+    public static void openRegister() {
+        Session.close();
+        current = null;
+        Navigator.goTo(Navigator.REGISTER);
     }
 
     @FXML

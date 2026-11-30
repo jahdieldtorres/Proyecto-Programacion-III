@@ -3,6 +3,7 @@
 <?import autoparts.view.LogoTree?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.Hyperlink?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
@@ -26,7 +27,7 @@
 
     <StackPane HBox.hgrow="ALWAYS" styleClass="login-form-side">
         <padding><Insets top="30" right="48" bottom="30" left="48"/></padding>
-        <VBox spacing="9" maxWidth="360" maxHeight="-Infinity">
+        <VBox spacing="7" maxWidth="360" maxHeight="-Infinity">
             <Label text="Crear cuenta" styleClass="card-title"/>
             <Label text="Regístrate para comparar y comprar repuestos." styleClass="secondary-text"/>
 
@@ -39,7 +40,17 @@
             <Label text="Contraseña" styleClass="field-label"/>
             <PasswordField fx:id="txtPassword" promptText="Mínimo 8 caracteres"/>
             <Label text="Confirmar contraseña" styleClass="field-label"/>
-            <PasswordField fx:id="txtConfirmation" promptText="Repite la contraseña" onAction="#register"/>
+            <PasswordField fx:id="txtConfirmation" promptText="Repite la contraseña"/>
+            <Label text="Barrio" styleClass="field-label"/>
+            <TextField fx:id="txtNeighborhood" promptText="Ej.: Los Músicos"/>
+            <Label text="Dirección de entrega" styleClass="field-label"/>
+            <TextField fx:id="txtAddress" promptText="Ej.: Calle 15 # 8-20, apto 301" onAction="#register"/>
+
+            <HBox alignment="CENTER_LEFT" spacing="4">
+                <VBox.margin><Insets top="4"/></VBox.margin>
+                <CheckBox fx:id="chkTerms" text="Acepto los"/>
+                <Hyperlink text="términos y el tratamiento de mis datos" onAction="#showTerms"/>
+            </HBox>
 
             <Label fx:id="lblMessage" styleClass="error-message" wrapText="true"/>
             <Label fx:id="lblSuccess" styleClass="success-message" wrapText="true"/>

@@ -7,8 +7,10 @@ import autoparts.model.Status;
 import autoparts.model.User;
 import autoparts.util.PasswordHasher;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Reglas de negocio de los usuarios: iniciar sesión, registrarse, cambiar los
@@ -50,11 +52,16 @@ public class UserService {
     }
 
     /**
-     * Registra un cliente nuevo después de validar sus datos.
+     * Registra un cliente nuevo después de validar sus datos. El cliente debe
+     * aceptar los términos y el tratamiento de sus datos personales; se guarda
+     * la fecha en que los aceptó.
      *
-     * @throws InvalidDataException si algún dato no es válido o el correo ya existe
+     * @param acceptedTerms true si marcó la casilla de aceptación
+     * @return el ID del cliente nuevo
+     * @throws InvalidDataException si algún dato no es válido, no aceptó los términos o el correo ya existe
      */
-    public void register(String name, String email, String password, String confirmation) {
+    public int register(String name, String email, String password, String confirmation,
+            boolean acceptedTerms) {
         if (isBlank(name) || isBlank(email) || isBlank(password)) {
             throw new InvalidDataException("Completa todos los campos.");
         }
@@ -65,9 +72,24 @@ public class UserService {
         if (userDAO.findByEmail(email.trim()) != null) {
             throw new InvalidDataException("Ya existe una cuenta con ese correo.");
         }
+        if (!acceptedTerms) {
+            throw new InvalidDataException("Debes aceptar los términos y el tratamiento de tus datos.");
+        }
         User user = new User(0, name.trim(), email.trim(), PasswordHasher.hash(password),
                 Role.CLIENTE, Status.ACTIVO, LocalDate.now());
-        userDAO.save(user);
+        user.setTermsAcceptedAt(LocalDateTime.now());
+        return userDAO.save(user);
+    }
+
+    /**
+     * Busca un usuario por su ID. La usa la pantalla de pedidos del
+     * administrador para mostrar quién hizo cada pedido.
+     *
+     * @param id identificador del usuario
+     * @return el usuario, o vacío si no existe
+     */
+    public Optional<User> findById(int id) {
+        return Optional.ofNullable(userDAO.findById(id));
     }
 
     /**

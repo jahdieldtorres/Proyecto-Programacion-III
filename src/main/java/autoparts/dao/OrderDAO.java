@@ -1,6 +1,7 @@
 package autoparts.dao;
 
 import autoparts.model.Order;
+import autoparts.model.OrderStatus;
 import java.util.List;
 
 /**
@@ -38,4 +39,21 @@ public interface OrderDAO {
      * @return lista de pedidos (vacía si no tiene)
      */
     List<Order> findByUser(int userId);
+
+    /**
+     * Devuelve todos los pedidos, con sus líneas, del más reciente al más
+     * antiguo. Los usa el administrador para coordinarlos.
+     *
+     * @return lista de pedidos (vacía si no hay)
+     */
+    List<Order> findAll();
+
+    /**
+     * Cambia el estado de un pedido.
+     *
+     * @param id     identificador del pedido
+     * @param status estado nuevo
+     * @return true si el pedido existía
+     */
+    boolean updateStatus(int id, OrderStatus status);
 }

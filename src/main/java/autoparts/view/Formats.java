@@ -1,6 +1,7 @@
 package autoparts.view;
 
 import autoparts.model.Condition;
+import autoparts.model.OrderStatus;
 import java.text.NumberFormat;
 import java.util.Locale;
 
@@ -46,5 +47,31 @@ public final class Formats {
      */
     public static String stores(int count) {
         return count == 1 ? "1 almacén" : count + " almacenes";
+    }
+
+    /**
+     * Escribe el estado del pedido para el cliente, por ejemplo ENVIADO → "Enviado".
+     *
+     * @param status estado del pedido
+     * @return el texto para mostrar
+     */
+    public static String orderStatus(OrderStatus status) {
+        String name = status.name().toLowerCase();
+        return Character.toUpperCase(name.charAt(0)) + name.substring(1);
+    }
+
+    /**
+     * Clase de estilo (color) de la etiqueta de cada estado del pedido.
+     *
+     * @param status estado del pedido
+     * @return una de las clases badge-* de styles.css
+     */
+    public static String orderStatusStyle(OrderStatus status) {
+        return switch (status) {
+            case PENDIENTE -> "badge-amber";
+            case CONFIRMADO, ENVIADO -> "badge-blue";
+            case ENTREGADO -> "badge-green";
+            case CANCELADO -> "badge-gray";
+        };
     }
 }

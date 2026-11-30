@@ -11,6 +11,8 @@ import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -46,8 +48,8 @@ public class UserOracleDAO implements UserDAO {
     private static final String FIND_BY_ID = SELECT_USERS + " WHERE ID = ?";
 
     private static final String INSERT =
-            "INSERT INTO USERS (NAME, EMAIL, PASSWORD_HASH, ROLE, STATUS, REGISTRATION_DATE) "
-            + "VALUES (?, ?, ?, ?, ?, ?)";
+            "INSERT INTO USERS (NAME, EMAIL, PASSWORD_HASH, ROLE, STATUS, REGISTRATION_DATE, TERMS_ACCEPTED_AT) "
+            + "VALUES (?, ?, ?, ?, ?, ?, ?)";
 
     private static final String UPDATE =
             "UPDATE USERS SET NAME = ?, EMAIL = ?, PASSWORD_HASH = ?, ROLE = ?, STATUS = ? "
@@ -94,6 +96,11 @@ public class UserOracleDAO implements UserDAO {
             statement.setString(4, user.getRole().name());
             statement.setString(5, user.getStatus().name());
             statement.setDate(6, Date.valueOf(user.getRegistrationDate()));
+            if (user.getTermsAcceptedAt() == null) {
+                statement.setNull(7, Types.TIMESTAMP); // usuarios que crea el administrador
+            } else {
+                statement.setTimestamp(7, Timestamp.valueOf(user.getTermsAcceptedAt()));
+            }
             statement.executeUpdate();
 
             try (ResultSet keys = statement.getGeneratedKeys()) {
