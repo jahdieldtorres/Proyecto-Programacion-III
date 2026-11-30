@@ -17,7 +17,7 @@ import java.util.List;
 
 /**
  * Guarda y consulta los pedidos llamando a las funciones del paquete PL/SQL
- * PKG_ORDERS (database/05b_paquetes_negocio.sql).
+ * PKG_ORDERS (database/13_pedidos_y_direcciones.sql).
  *
  * Todo es una función y el resultado llega por el primer ? de la llamada: un
  * cursor en las consultas y el ID nuevo en los INSERT.
@@ -42,9 +42,11 @@ public class OrderOracleDAO implements OrderDAO {
 
     private static final String CALL_FIND_BY_ID = "{ ? = call PKG_ORDERS.FIND_BY_ID(?) }";
     private static final String CALL_LIST_BY_USER = "{ ? = call PKG_ORDERS.LIST_BY_USER(?) }";
+    private static final String CALL_LIST_ALL = "{ ? = call PKG_ORDERS.LIST_ALL() }";
     private static final String CALL_LIST_ITEMS = "{ ? = call PKG_ORDERS.LIST_ITEMS(?) }";
-    private static final String CALL_INSERT_ORDER = "{ ? = call PKG_ORDERS.INSERT_ORDER(?, ?, ?, ?) }";
+    private static final String CALL_INSERT_ORDER = "{ ? = call PKG_ORDERS.INSERT_ORDER(?, ?, ?, ?, ?) }";
     private static final String CALL_INSERT_ITEM = "{ ? = call PKG_ORDERS.INSERT_ORDER_ITEM(?, ?, ?, ?, ?) }";
+    private static final String CALL_UPDATE_STATUS = "{ ? = call PKG_ORDERS.UPDATE_STATUS(?, ?) }";
 
     /**
      * Guarda el pedido con una transacción: llama a INSERT_ORDER, toma el ID
@@ -101,11 +103,40 @@ public class OrderOracleDAO implements OrderDAO {
 
     @Override
     public List<Order> findByUser(int userId) {
+        return list(CALL_LIST_BY_USER, userId);
+    }
+
+    @Override
+    public List<Order> findAll() {
+        return list(CALL_LIST_ALL, null);
+    }
+
+    @Override
+    public boolean updateStatus(int id, OrderStatus status) {
+        try (Connection connection = DatabaseConnection.getConnection();
+                CallableStatement call = connection.prepareCall(CALL_UPDATE_STATUS)) {
+            call.registerOutParameter(1, Types.NUMERIC); // filas cambiadas
+            call.setInt(2, id);
+            call.setString(3, status.name());
+            call.execute();
+            return call.getInt(1) > 0;
+        } catch (SQLException e) {
+            throw new PersistenceException("No se pudo cambiar el estado del pedido.", e);
+        }
+    }
+
+    /**
+     * Llama una función del paquete que devuelve pedidos y les carga sus
+     * líneas. Si userId es null, la función no recibe parámetros.
+     */
+    private List<Order> list(String sql, Integer userId) {
         List<Order> orders = new ArrayList<>();
         try (Connection connection = DatabaseConnection.getConnection();
-                CallableStatement call = connection.prepareCall(CALL_LIST_BY_USER)) {
+                CallableStatement call = connection.prepareCall(sql)) {
             call.registerOutParameter(1, Types.REF_CURSOR);
-            call.setInt(2, userId);
+            if (userId != null) {
+                call.setInt(2, userId);
+            }
             call.execute();
             try (ResultSet result = (ResultSet) call.getObject(1)) {
                 while (result.next()) {
@@ -122,10 +153,6 @@ public class OrderOracleDAO implements OrderDAO {
         return orders;
     }
 
-    /**
-     * Llama a INSERT_ORDER (con el total calculado por el pedido) y devuelve el
-     * ID que generó Oracle.
-     */
     private int insertOrder(Connection connection, Order order) throws SQLException {
         try (CallableStatement call = connection.prepareCall(CALL_INSERT_ORDER)) {
             call.registerOutParameter(1, Types.NUMERIC); // ID nuevo
@@ -133,6 +160,11 @@ public class OrderOracleDAO implements OrderDAO {
             call.setTimestamp(3, Timestamp.valueOf(order.getOrderDate()));
             call.setString(4, order.getStatus().name());
             call.setInt(5, order.getTotal());
+            if (order.getAddressId() == 0) {
+                call.setNull(6, Types.NUMERIC);
+            } else {
+                call.setInt(6, order.getAddressId());
+            }
             call.execute();
             return call.getInt(1);
         }
@@ -187,9 +219,11 @@ public class OrderOracleDAO implements OrderDAO {
      * Convierte la fila actual de ORDERS en un pedido sin líneas.
      */
     private Order mapRow(ResultSet result) throws SQLException {
-        return new Order(result.getInt("ID"), result.getInt("USER_ID"),
+        Order order = new Order(result.getInt("ID"), result.getInt("USER_ID"),
                 result.getTimestamp("ORDER_DATE").toLocalDateTime(),
                 OrderStatus.valueOf(result.getString("STATUS")));
+        order.setAddressId(result.getInt("ADDRESS_ID")); // getInt devuelve 0 si es NULL
+        return order;
     }
 
     /**

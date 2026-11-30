@@ -226,14 +226,20 @@ public class ComponentDetailController {
 
     /**
      * Agrega la oferta al carrito de la sesión y actualiza el número de la barra.
-     * Si quien mira es invitado, abre la ventana "Regístrate para comprar".
+     * OrderService revisa que no pase del stock. Si quien mira es invitado,
+     * abre la ventana "Regístrate para comprar".
      */
     private void addToCart(Offer offer, int quantity) {
         if (!Session.requireAccount()) {
             GuestDialog.show(lblMessage);
             return;
         }
-        Session.getCart().add(offer, quantity);
+        try {
+            AppServices.orders().addToCart(Session.getCart(), offer, quantity);
+        } catch (InvalidDataException e) {
+            showMessage(e.getMessage(), true);
+            return;
+        }
         DashboardController.refreshCartCount();
         showMessage("Agregado al carrito: " + quantity + " × " + item.getComponent().getName()
                 + " de " + offer.getSupplierName() + ".", false);
@@ -249,4 +255,4 @@ public class ComponentDetailController {
     private void back() {
         DashboardController.openCatalogWith("");
     }
-}
+}

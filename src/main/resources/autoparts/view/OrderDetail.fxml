@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Hyperlink?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Página de un pedido: seguimiento arriba, dirección y repuestos por almacén abajo -->
+<ScrollPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="autoparts.view.OrderDetailController" fitToWidth="true" styleClass="clear-scroll">
+    <VBox spacing="16" maxWidth="760">
+        <Hyperlink text="← Mis pedidos" onAction="#back"/>
+        <Label fx:id="lblPlaced" styleClass="success-message" visible="false" managed="false"/>
+
+        <HBox spacing="12" alignment="CENTER_LEFT">
+            <VBox spacing="2">
+                <Label fx:id="lblTitle" styleClass="page-title"/>
+                <Label fx:id="lblDate" styleClass="secondary-text"/>
+            </VBox>
+            <Label fx:id="lblStatus"/>
+        </HBox>
+
+        <!-- Seguimiento -->
+        <VBox fx:id="trackingBox" spacing="10" styleClass="card"/>
+
+        <VBox spacing="4" styleClass="card">
+            <Label text="Se enviará a" styleClass="field-label"/>
+            <Label fx:id="lblAddress" wrapText="true"/>
+        </VBox>
+
+        <VBox fx:id="storesBox" spacing="12"/>
+
+        <HBox fx:id="totalBox" spacing="8" alignment="BASELINE_RIGHT" styleClass="card"/>
+
+        <Label fx:id="lblMessage" styleClass="error-message" wrapText="true"/>
+    </VBox>
+</ScrollPane>

@@ -20,6 +20,8 @@ public class Order {
     private int userId;
     private LocalDateTime orderDate;
     private OrderStatus status;
+    /** Dirección de entrega (0 en los pedidos viejos que no la tienen). */
+    private int addressId;
     private final List<OrderItem> items = new ArrayList<>();
 
     /**
@@ -76,4 +78,6 @@ public class Order {
     public void setOrderDate(LocalDateTime orderDate) { this.orderDate = orderDate; }
     public OrderStatus getStatus() { return status; }
     public void setStatus(OrderStatus status) { this.status = status; }
-}
+    public int getAddressId() { return addressId; }
+    public void setAddressId(int addressId) { this.addressId = addressId; }
+}

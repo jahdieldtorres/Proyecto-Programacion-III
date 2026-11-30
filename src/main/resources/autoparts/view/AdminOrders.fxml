@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Pedidos (Administrar): ORIGEN coordina cada pedido con los almacenes y avanza su estado -->
+<ScrollPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="autoparts.view.AdminOrdersController" fitToWidth="true" styleClass="clear-scroll">
+    <VBox spacing="18">
+        <VBox spacing="2">
+            <Label text="Pedidos de los clientes" styleClass="page-title"/>
+            <Label fx:id="lblCount" styleClass="secondary-text"/>
+        </VBox>
+
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <Label text="Mostrar" styleClass="secondary-text"/>
+            <ComboBox fx:id="cmbFilter" onAction="#load"/>
+        </HBox>
+
+        <Label fx:id="lblMessage" styleClass="error-message" wrapText="true"/>
+        <VBox fx:id="listBox" spacing="12" maxWidth="900"/>
+
+        <!-- Estado vacío -->
+        <VBox fx:id="emptyBox" spacing="10" visible="false" managed="false" maxWidth="900" styleClass="card">
+            <Label text="No hay pedidos para mostrar" styleClass="section-title"/>
+            <Label text="Cuando los clientes confirmen pedidos desde el carrito, aparecerán aquí."
+                   styleClass="secondary-text" wrapText="true"/>
+        </VBox>
+    </VBox>
+</ScrollPane>
