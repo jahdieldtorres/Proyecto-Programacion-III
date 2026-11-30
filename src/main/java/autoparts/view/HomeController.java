@@ -12,6 +12,8 @@ import autoparts.model.Workshop;
 import autoparts.model.Vehicle;
 import autoparts.service.Session;
 import autoparts.service.UserLocationService;
+import java.net.URL;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.TreeSet;
@@ -23,6 +25,7 @@ import javafx.animation.Timeline;
 import javafx.animation.TranslateTransition;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -67,6 +70,9 @@ public class HomeController {
     };
     private static final Duration SLIDE_TIME = Duration.seconds(5);
     private static final int FEATURED_COUNT = 5;
+    /** Tamaño de la foto de cada categoría en el Inicio. */
+    private static final double CATEGORY_PHOTO_WIDTH = 112;
+    private static final double CATEGORY_PHOTO_HEIGHT = 84;
 
     @FXML
     private StackPane bannerBox;
@@ -291,9 +297,7 @@ public class HomeController {
         for (Category category : AppServices.components().findCategories()) {
             Label name = new Label(category.getName());
             name.getStyleClass().add("category-name");
-            StackPane icon = new StackPane(Icons.forCategory(category.getName()));
-            icon.getStyleClass().add("category-icon");
-            VBox tile = new VBox(10, icon, name);
+            VBox tile = new VBox(10, categoryPicture(category.getName()), name);
             tile.setAlignment(Pos.CENTER);
             tile.getStyleClass().add("category-tile");
             tile.setOnMouseClicked(event -> {
@@ -302,6 +306,33 @@ public class HomeController {
             });
             categoriesBox.getChildren().add(tile);
         }
+    }
+
+    /**
+     * Foto de la categoría, tomada de images/categories dentro de la app. El
+     * archivo se llama como la categoría, en minúsculas, sin tildes y con
+     * guiones (por ejemplo, "Sistema eléctrico" es sistema-electrico.jpg).
+     * Si la categoría no tiene foto, se muestra su ícono como antes.
+     */
+    private Node categoryPicture(String categoryName) {
+        String file = Normalizer.normalize(categoryName, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .toLowerCase()
+                .trim()
+                .replace(' ', '-');
+        URL photo = getClass().getResource("images/categories/" + file + ".jpg");
+        if (photo == null) {
+            StackPane icon = new StackPane(Icons.forCategory(categoryName));
+            icon.getStyleClass().add("category-icon");
+            return icon;
+        }
+        ImageView view = new ImageView(new Image(photo.toExternalForm(), 0, 0, true, true));
+        view.setFitWidth(CATEGORY_PHOTO_WIDTH);
+        view.setFitHeight(CATEGORY_PHOTO_HEIGHT);
+        view.setPreserveRatio(true);
+        StackPane box = new StackPane(view);
+        box.getStyleClass().add("category-photo");
+        return box;
     }
 
     // ---------- 5. Destacados ----------

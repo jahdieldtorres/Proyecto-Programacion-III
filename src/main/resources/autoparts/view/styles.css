@@ -706,7 +706,7 @@
 }
 
 .banner-dot-active {
-    -fx-background-color: -color-amber;
+    -fx-background-color: white;
     -fx-pref-width: 26;
 }
 
@@ -734,7 +734,7 @@
 }
 
 .promo-button {
-    -fx-background-color: -color-amber;
+    -fx-background-color: white;
     -fx-text-fill: -color-primary;
     -fx-font-weight: bold;
     -fx-background-radius: 10;
@@ -743,7 +743,7 @@
 }
 
 .promo-button:hover {
-    -fx-background-color: #FBBF24;
+    -fx-background-color: #E2E8F0;
 }
 
 .band-title {
@@ -818,6 +818,15 @@
     -fx-min-height: 50;
     -fx-max-width: 50;
     -fx-max-height: 50;
+}
+
+/* Foto de la categoría: fondo blanco, igual que las fotos de los repuestos */
+.category-photo {
+    -fx-background-color: white;
+    -fx-min-width: 112;
+    -fx-min-height: 84;
+    -fx-max-width: 112;
+    -fx-max-height: 84;
 }
 
 .category-name {
