@@ -907,8 +907,33 @@
     -fx-text-fill: #6B2A07;
 }
 
+/* ---------- Servicios de talleres ---------- */
+/* La tarjeta no lleva relleno propio: la foto llega hasta el borde y el texto va en el cuerpo. */
 .workshop-card {
-    -fx-padding: 18;
+    -fx-padding: 0;
+}
+
+.service-card-body {
+    -fx-padding: 16 18 18 18;
+}
+
+.service-photo,
+.service-photo-empty {
+    -fx-background-color: -color-surface;
+}
+
+.photo-button {
+    -fx-background-color: rgba(255, 255, 255, 0.92);
+    -fx-text-fill: -color-primary;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-padding: 5 10;
+    -fx-cursor: hand;
+}
+
+.photo-button:hover {
+    -fx-background-color: white;
 }
 
 /* ---------- Talleres cerca (mapa) ---------- */
