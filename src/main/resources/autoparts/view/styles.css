@@ -846,6 +846,12 @@
     -fx-text-fill: #94A3B8;
 }
 
+/* Foto del socio en el mapa y en el Inicio: el fondo se ve mientras la foto carga */
+.partner-photo {
+    -fx-background-color: -color-surface;
+    -fx-background-radius: 8;
+}
+
 .mini-row {
     -fx-padding: 14 16;
     -fx-cursor: hand;
