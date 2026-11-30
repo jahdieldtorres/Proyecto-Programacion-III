@@ -21,7 +21,7 @@
         <HBox spacing="22" alignment="CENTER_LEFT" prefHeight="64" styleClass="topbar">
             <HBox spacing="10" alignment="CENTER_LEFT" onMouseClicked="#goToHome" styleClass="brand">
                 <ImageView fitHeight="36" fitWidth="36" preserveRatio="true">
-                    <image><Image url="@images/logo.png"/></image>
+                    <image><Image url="@images/logo-arbol.png"/></image>
                 </ImageView>
                 <Label text="ORIGEN" styleClass="brand-name"/>
             </HBox>

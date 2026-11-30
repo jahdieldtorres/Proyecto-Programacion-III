@@ -2,6 +2,7 @@ package autoparts;
 
 import autoparts.view.Navigator;
 import javafx.application.Application;
+import javafx.scene.image.Image;
 import javafx.stage.Stage;
 
 /**
@@ -19,6 +20,8 @@ public class Main extends Application {
         Navigator.init(window);
         Navigator.goTo(Navigator.LOGIN);
         window.setTitle("ORIGEN | Portal de Repuestos");
+        // Ícono del árbol en la ventana y en la barra de tareas (en vez del de Java)
+        window.getIcons().add(new Image(Main.class.getResource("view/images/logo-icono.png").toExternalForm()));
         window.show();
     }
 
