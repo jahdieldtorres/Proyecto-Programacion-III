@@ -74,6 +74,8 @@ public class MapController {
     private Label lblPickHint;
 
     private WebEngine engine;
+    /** Socio al que se debe enfocar apenas cargue el mapa (lo deja listo la página de una oferta). */
+    private static Integer pendingFocusId;
     private boolean mapReady;
     private List<NearbyPartner> nearby = new ArrayList<>();
     /**
@@ -89,6 +91,15 @@ public class MapController {
     private void initialize() {
         loadPartners();
         loadMap();
+    }
+
+    /**
+     * Deja anotado el socio al que debe ir el mapa al abrirse.
+     *
+     * @param partnerId identificador del almacén o taller
+     */
+    public static void setPendingFocus(int partnerId) {
+        pendingFocusId = partnerId;
     }
 
     // ---------- Lista ----------
@@ -248,6 +259,10 @@ public class MapController {
                     + ", " + js(typeText(partner) + "<br>" + distanceText(item.distanceKm())) + ")");
         }
         run("fitAll()");
+        if (pendingFocusId != null) {
+            run("focusMarker(" + pendingFocusId + ")");
+            pendingFocusId = null;
+        }
     }
 
     /**

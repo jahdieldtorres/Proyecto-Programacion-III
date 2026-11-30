@@ -14,6 +14,7 @@ import autoparts.dao.oracle.InventoryImageOracleDAO;
 import autoparts.dao.oracle.InventoryOracleDAO;
 import autoparts.dao.oracle.OrderOracleDAO;
 import autoparts.dao.oracle.PartnerOracleDAO;
+import autoparts.dao.oracle.PriceHistoryOracleDAO;
 import autoparts.dao.oracle.UserOracleDAO;
 import autoparts.dao.oracle.VehicleOracleDAO;
 import autoparts.dao.oracle.WorkshopServiceOracleDAO;
@@ -27,6 +28,7 @@ import autoparts.service.ComponentService;
 import autoparts.service.FeeService;
 import autoparts.service.InventoryImageService;
 import autoparts.service.InventoryService;
+import autoparts.service.OfferDetailService;
 import autoparts.service.OrderService;
 import autoparts.service.PartnerService;
 import autoparts.service.ServiceCatalogService;
@@ -68,6 +70,8 @@ public class AppServices {
             new InventoryImageService(new InventoryImageOracleDAO());
     private static final CatalogService CATALOG_SERVICE = new CatalogService(
             COMPONENT_SERVICE, IMAGE_SERVICE, new InventoryOracleDAO(), new CompatibilityOracleDAO());
+    private static final OfferDetailService OFFER_DETAIL_SERVICE = new OfferDetailService(
+            new PriceHistoryOracleDAO(), new CompatibilityOracleDAO(), new VehicleOracleDAO());
     private static final UserLocationService LOCATION_SERVICE =
             new UserLocationService(new UserLocationPreferencesDAO());
     private static final ServiceCatalogService SERVICE_CATALOG_SERVICE =
@@ -115,6 +119,10 @@ public class AppServices {
 
     public static InventoryImageService inventoryImages() {
         return INVENTORY_IMAGE_SERVICE;
+    }
+
+    public static OfferDetailService offerDetails() {
+        return OFFER_DETAIL_SERVICE;
     }
 
     public static CatalogService catalog() {

@@ -11,6 +11,8 @@ import autoparts.service.Session;
 import java.util.List;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
+import javafx.scene.Cursor;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -183,12 +185,39 @@ public class ComponentDetailController {
         add.getStyleClass().add("action-button");
         add.setOnAction(event -> addToCart(offer, quantity.getValue()));
 
+        Button view = new Button("Ver oferta");
+        view.getStyleClass().add("link-button");
+        view.setOnAction(event -> DashboardController.openOffer(item, offer));
+
         Region space = new Region();
         HBox.setHgrow(space, Priority.ALWAYS);
-        HBox row = new HBox(16, offerPhoto(offer), left, space, priceBox, quantity, add);
+        HBox row = new HBox(16, offerPhoto(offer), left, space, priceBox, quantity, add, view);
         row.setAlignment(Pos.CENTER_LEFT);
         row.getStyleClass().addAll("card", "offer-row");
+
+        // Un clic en la fila (fuera de la cantidad y los botones) abre la página de la oferta.
+        row.setCursor(Cursor.HAND);
+        row.setOnMouseClicked(event -> {
+            if (!isInsideControl(event.getTarget())) {
+                DashboardController.openOffer(item, offer);
+            }
+        });
         return row;
+    }
+
+    /**
+     * Indica si el clic cayó sobre un botón o sobre la cantidad, que tienen su
+     * propia acción y no deben abrir la página de la oferta.
+     */
+    private static boolean isInsideControl(Object target) {
+        Node node = target instanceof Node ? (Node) target : null;
+        while (node != null) {
+            if (node instanceof Button || node instanceof Spinner) {
+                return true;
+            }
+            node = node.getParent();
+        }
+        return false;
     }
 
     /**
@@ -255,4 +284,4 @@ public class ComponentDetailController {
     private void back() {
         DashboardController.openCatalogWith("");
     }
-}
+}

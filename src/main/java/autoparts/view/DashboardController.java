@@ -1,6 +1,7 @@
 package autoparts.view;
 
 import autoparts.model.CatalogItem;
+import autoparts.model.Offer;
 import autoparts.model.User;
 import autoparts.service.Session;
 import javafx.animation.FadeTransition;
@@ -38,6 +39,7 @@ public class DashboardController {
     public static final String HOME = "Home.fxml";
     public static final String SHOP = "Shop.fxml";
     public static final String DETAIL = "ComponentDetail.fxml";
+    public static final String OFFER_DETAIL = "OfferDetail.fxml";
     public static final String CATALOG = "Catalog.fxml";
     public static final String COMPARATOR = "Comparator.fxml";
     public static final String VEHICLES = "Vehicles.fxml";
@@ -126,6 +128,31 @@ public class DashboardController {
         ComponentDetailController.setItem(item);
         if (current != null) {
             current.show(DETAIL, current.btnCatalog);
+        }
+    }
+
+    /**
+     * Abre la página de una oferta concreta de un repuesto.
+     *
+     * @param item  repuesto al que pertenece la oferta
+     * @param offer oferta de un almacén que se quiere ver
+     */
+    public static void openOffer(CatalogItem item, Offer offer) {
+        OfferDetailController.setOffer(item, offer);
+        if (current != null) {
+            current.show(OFFER_DETAIL, current.btnCatalog);
+        }
+    }
+
+    /**
+     * Abre el mapa y lleva la vista hasta el pin del almacén o taller indicado.
+     *
+     * @param partnerId identificador del socio
+     */
+    public static void openMapAt(int partnerId) {
+        MapController.setPendingFocus(partnerId);
+        if (current != null) {
+            current.goToMap();
         }
     }
 
