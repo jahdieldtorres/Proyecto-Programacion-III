@@ -73,6 +73,8 @@ public class HomeController {
     /** Tamaño de la foto de cada categoría en el Inicio. */
     private static final double CATEGORY_PHOTO_WIDTH = 112;
     private static final double CATEGORY_PHOTO_HEIGHT = 84;
+    /** Tamaño de la foto de cada socio en "Talleres aliados" y "Cerca de ti". */
+    private static final double MINI_PHOTO_SIZE = 50;
 
     @FXML
     private StackPane bannerBox;
@@ -353,7 +355,8 @@ public class HomeController {
         List<Workshop> workshops = AppServices.partners().findAllWorkshops();
         for (Workshop workshop : workshops) {
             if (workshop.getStatus() == Status.ACTIVO) {
-                workshopsBox.getChildren().add(miniRow(Icons.WRENCH, workshop.getCompanyName(),
+                workshopsBox.getChildren().add(miniRow(MapController.partnerPhoto(workshop, true, MINI_PHOTO_SIZE),
+                        workshop.getCompanyName(),
                         workshop.getSpecialty() + " · " + workshop.getAddress(),
                         workshop.getBayCount() + " bahías", DashboardController::openServices));
             }
@@ -366,18 +369,17 @@ public class HomeController {
                 ? "tu ubicación" : UserLocationService.DEFAULT_LOCATION_NAME));
         for (NearbyPartner item : nearby.subList(0, Math.min(2, nearby.size()))) {
             Partner partner = item.partner();
-            nearbyBox.getChildren().add(miniRow(item.isWorkshop() ? Icons.WRENCH : Icons.STORE,
+            nearbyBox.getChildren().add(miniRow(MapController.partnerPhoto(partner, item.isWorkshop(), MINI_PHOTO_SIZE),
                     partner.getCompanyName(), (item.isWorkshop() ? "Taller · " : "Almacén · ") + partner.getAddress(),
                     MapController.distanceText(item.distanceKm()), DashboardController::openMap));
         }
     }
 
     /**
-     * Fila pequeña con ícono, título, detalle y un dato a la derecha.
+     * Fila pequeña con la foto del socio (o su ícono), título, detalle y un
+     * dato a la derecha.
      */
-    private HBox miniRow(String icon, String title, String detail, String value, Runnable onClick) {
-        StackPane iconBox = new StackPane(Icons.create(icon));
-        iconBox.getStyleClass().add("category-icon");
+    private HBox miniRow(Node iconBox, String title, String detail, String value, Runnable onClick) {
         Label titleLabel = new Label(title);
         titleLabel.getStyleClass().add("offer-supplier");
         Label detailLabel = new Label(detail);
